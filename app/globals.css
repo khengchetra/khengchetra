@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+
+/* Custom Neon Glow Effects */
+.drop-shadow-glow-cyan {
+  filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.8));
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.drop-shadow-glow-pink {
+  filter: drop-shadow(0 0 8px rgba(236, 72, 153, 0.8));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+.drop-shadow-glow-blue {
+  filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.8));
+}
+
+.drop-shadow-glow-gray {
+  filter: drop-shadow(0 0 8px rgba(209, 213, 219, 0.8));
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* app/globals.css */
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px; /* Thinner scrollbar */
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a1a; /* Dark track to match theme */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #00f7ff; /* Cyan color */
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 247, 255, 0.5); /* Glowing effect */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff00ff; /* Pink on hover for contrast */
+  box-shadow: 0 0 15px rgba(255, 0, 255, 0.5); /* Glowing pink effect */
+}
+
+/* Firefox Scrollbar */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #00f7ff #1a1a1a; /* Cyan thumb, dark track */
+}
+
+/* Ensure the body and html take full height */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+/* Existing styles */
+@layer utilities {
+  .drop-shadow-glow-cyan {
+    filter: drop-shadow(0 0 5px rgba(0, 255, 255, 0.5));
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  .drop-shadow-glow-pink {
+    filter: drop-shadow(0 0 5px rgba(255, 0, 255, 0.5));
+  }
+  .drop-shadow-glow-blue {
+    filter: drop-shadow(0 0 5px rgba(0, 0, 255, 0.5));
+  }
+  .drop-shadow-glow-gray {
+    filter: drop-shadow(0 0 5px rgba(128, 128, 128, 0.5));
+  }
 }

@@ -3,293 +3,77 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-const Star = ({ top, left, scale = 1 }: { top: string; left: string; scale?: number }) => (
+const STAR_COUNT_DESKTOP = 60;
+const STAR_COUNT_MOBILE = 28;
+
+const Star = ({ top, left, scale }: { top: string; left: string; scale: number }) => (
   <motion.div
-    className="absolute w-1 h-1 bg-white rounded-full"
+    className="absolute w-1 h-1 rounded-full bg-cyan-100"
     style={{ top, left }}
-    initial={{ opacity: 0.1, scale }}
-    animate={{
-      opacity: [0.1, 1, 0.1],
-      scale: [scale, scale * 1.2, scale],
-    }}
+    initial={{ opacity: 0.1 }}
+    animate={{ opacity: [0.1, 0.9, 0.1] }}
     transition={{
       duration: Math.random() * 3 + 2,
       repeat: Infinity,
       ease: 'easeInOut',
-    }}
-  />
-);
-
-const ShootingStar = () => {
-  const startX = Math.random() * 100;
-  const startY = Math.random() * 50;
-
-  return (
-    <motion.div
-      className="absolute w-24 h-1 bg-gradient-to-r from-cyan-400/0 via-cyan-300 to-cyan-400/0"
-      style={{
-        top: `${startY}%`,
-        left: `${startX}%`,
-        rotate: Math.random() * 30 + 15,
-      }}
-      initial={{ opacity: 0, x: -100, y: -100 }}
-      animate={{
-        opacity: [0, 1, 0],
-        x: 2000,
-        y: 2000,
-      }}
-      transition={{
-        duration: Math.random() * 2 + 1,
-        repeat: Infinity,
-        repeatDelay: Math.random() * 10 + 5,
-        ease: 'easeOut',
-      }}
-    />
-  );
-};
-
-const Planet = ({
-  top,
-  left,
-  size,
-  color,
-  rings = false,
-  glowColor,
-}: {
-  top: string;
-  left: string;
-  size: number;
-  color: string;
-  rings?: boolean;
-  glowColor: string;
-}) => (
-  <motion.div
-    className="absolute rounded-full"
-    style={{
-      top,
-      left,
-      width: size,
-      height: size,
-      background: color,
-      boxShadow: `0 0 40px 20px ${glowColor}`,
-    }}
-    initial={{ scale: 0, rotate: 0 }}
-    animate={{
-      scale: [1, 1.05, 1],
-      rotate: 360,
-    }}
-    transition={{
-      scale: {
-        duration: 4,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      },
-      rotate: {
-        duration: Math.random() * 100 + 50,
-        repeat: Infinity,
-        ease: 'linear',
-      },
+      delay: Math.random() * 2,
     }}
   >
-    {rings && (
-      <motion.div
-        className="absolute inset-0 border-2 border-white/30 rounded-full"
-        style={{
-          top: '-30%',
-          left: '-30%',
-          width: '160%',
-          height: '160%',
-        }}
-        animate={{
-          rotate: -360,
-        }}
-        transition={{
-          duration: 80,
-          repeat: Infinity,
-          ease: 'linear',
-        }}
-      />
-    )}
+    <div style={{ transform: `scale(${scale})` }} className="w-full h-full rounded-full bg-inherit" />
   </motion.div>
 );
 
-const Galaxy = ({ top, left, size }: { top: string; left: string; size: number }) => (
-  <motion.div
-    className="absolute rounded-full opacity-40"
-    style={{
-      top,
-      left,
-      width: size,
-      height: size,
-      background: 'radial-gradient(circle at 30% 30%, rgba(138,43,226,0.8), rgba(75,0,130,0.4) 40%, transparent 70%)',
-      filter: 'blur(10px)',
-    }}
-    initial={{ scale: 0, opacity: 0 }}
-    animate={{
-      scale: [1, 1.2, 1],
-      opacity: [0.3, 0.6, 0.3],
-      rotate: 360,
-    }}
-    transition={{
-      duration: 20,
-      repeat: Infinity,
-      ease: 'easeInOut',
-    }}
-  />
-);
-
-const Moon = () => (
-  <motion.div
-    className="absolute w-24 h-24 sm:w-32 sm:h-32 rounded-full"
-    style={{
-      top: '50px',
-      right: '50px',
-      background: 'radial-gradient(circle at 65% 35%, #fff, #f4f4f4 30%, #d3d3d3 60%, #a8a8a8)',
-      boxShadow: `
-        0 0 60px 20px rgba(255,255,255,0.2),
-        0 0 100px 40px rgba(255,255,255,0.1),
-        inset -8px -8px 20px rgba(0,0,0,0.2)
-      `,
-    }}
-    initial={{ scale: 0.8 }}
-    animate={{
-      scale: [0.8, 0.85, 0.8],
-      rotate: 360,
-    }}
-    transition={{
-      scale: {
-        duration: 8,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      },
-      rotate: {
-        duration: 200,
-        repeat: Infinity,
-        ease: 'linear',
-      },
-    }}
-  />
-);
-
 export default function AnimatedBackground() {
-  const stars = Array.from({ length: typeof window !== 'undefined' && window.innerWidth < 640 ? 50 : 100 }, (_, i) => ({
-    id: i,
-    top: `${Math.random() * 100}%`,
-    left: `${Math.random() * 100}%`,
-    scale: Math.random() * 0.8 + 0.2,
-  }));
+  // Star positions are randomized client-side only (after mount) so the
+  // server-rendered markup — which can't know window size or use Math.random
+  // without diverging from the client — always matches on hydration.
+  const [stars, setStars] = React.useState<{ id: number; top: string; left: string; scale: number }[]>([]);
 
-  const shootingStars = Array.from({ length: 8 }, (_, i) => ({
-    id: i,
-  }));
-
-  const planets = [
-    {
-      top: '20%',
-      left: '10%',
-      size: 30,
-      color: 'radial-gradient(circle at 30% 30%, #ff6b6b, #ee5a24)',
-      glowColor: 'rgba(255,107,107,0.3)',
-    },
-    {
-      top: '70%',
-      left: '15%',
-      size: 50,
-      color: 'radial-gradient(circle at 40% 40%, #74b9ff, #0984e3)',
-      glowColor: 'rgba(116,185,255,0.3)',
-      rings: true,
-    },
-    {
-      top: '30%',
-      left: '80%',
-      size: 40,
-      color: 'radial-gradient(circle at 35% 35%, #55efc4, #00b894)',
-      glowColor: 'rgba(85,239,196,0.3)',
-    },
-    {
-      top: '80%',
-      left: '75%',
-      size: 25,
-      color: 'radial-gradient(circle at 45% 45%, #ffeaa7, #fdcb6e)',
-      glowColor: 'rgba(255,234,167,0.3)',
-    },
-  ];
-
-  const galaxies = [
-    { top: '10%', left: '50%', size: 150 },
-    { top: '60%', left: '30%', size: 120 },
-    { top: '40%', left: '70%', size: 140 },
-    { top: '85%', left: '60%', size: 100 },
-  ];
+  React.useEffect(() => {
+    const count = window.innerWidth < 640 ? STAR_COUNT_MOBILE : STAR_COUNT_DESKTOP;
+    setStars(
+      Array.from({ length: count }, (_, i) => ({
+        id: i,
+        top: `${Math.random() * 100}%`,
+        left: `${Math.random() * 100}%`,
+        scale: Math.random() * 0.8 + 0.3,
+      }))
+    );
+  }, []);
 
   return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none z-[-1]">
+    <div className="fixed inset-0 overflow-hidden pointer-events-none z-[-1] bg-[#030305]">
+      {/* Personal heritage motif — Angkor Wat silhouette, kept subtle behind the tech grid */}
       <img
         src="/aw.png"
-        alt="Angkor Wat Silhouette"
-        className="absolute inset-0 w-full h-full object-cover opacity-10"
-        style={{
-          zIndex: -1,
-          filter: 'grayscale(100%)',
-          mixBlendMode: 'overlay',
-        }}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover opacity-[0.06] grayscale"
+        style={{ mixBlendMode: 'screen' }}
       />
-      <div className="absolute inset-0 bg-gradient-to-br from-black via-purple-900/10 to-blue-900/10" />
+
+      {/* Mesh-gradient glows */}
       <div
-        className="absolute inset-0 opacity-20"
-        style={{
-          background: `
-            radial-gradient(circle at 20% 80%, rgba(138,43,226,0.3) 0%, transparent 50%),
-            radial-gradient(circle at 80% 20%, rgba(255,20,147,0.2) 0%, transparent 50%),
-            radial-gradient(circle at 40% 40%, rgba(30,144,255,0.2) 0%, transparent 50%)
-          `,
-        }}
+        className="absolute -top-40 -left-40 w-[60vw] h-[60vw] max-w-[700px] max-h-[700px] rounded-full opacity-40 blur-[100px] animate-drift-a"
+        style={{ background: 'radial-gradient(circle, rgba(34,211,238,0.55) 0%, transparent 70%)' }}
       />
-      <Moon />
-      {galaxies.map((galaxy, index) => (
-        <Galaxy
-          key={index}
-          top={galaxy.top}
-          left={galaxy.left}
-          size={galaxy.size}
-        />
-      ))}
-      {planets.map((planet, index) => (
-        <Planet
-          key={index}
-          top={planet.top}
-          left={planet.left}
-          size={planet.size}
-          color={planet.color}
-          rings={planet.rings}
-          glowColor={planet.glowColor}
-        />
-      ))}
+      <div
+        className="absolute top-1/3 -right-40 w-[55vw] h-[55vw] max-w-[650px] max-h-[650px] rounded-full opacity-30 blur-[100px] animate-drift-b"
+        style={{ background: 'radial-gradient(circle, rgba(236,72,153,0.5) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute bottom-0 left-1/4 w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] rounded-full opacity-30 blur-[100px] animate-drift-c"
+        style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.5) 0%, transparent 70%)' }}
+      />
+
+      {/* High-tech grid */}
+      <div className="absolute inset-0 bg-grid" />
+
+      {/* Base vignette */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60" />
+
       {stars.map((star) => (
         <Star key={star.id} top={star.top} left={star.left} scale={star.scale} />
-      ))}
-      {shootingStars.map((star) => (
-        <ShootingStar key={star.id} />
-      ))}
-      {Array.from({ length: 15 }, (_, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-2 h-2 bg-gray-400 rounded-full opacity-60"
-          style={{
-            top: `${Math.random() * 100}%`,
-            left: `${Math.random() * 100}%`,
-          }}
-          animate={{
-            y: [0, -20, 0],
-            x: [0, 10, 0],
-            rotate: 360,
-          }}
-          transition={{
-            duration: Math.random() * 10 + 5,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-        />
       ))}
     </div>
   );

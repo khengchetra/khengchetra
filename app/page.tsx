@@ -1,29 +1,36 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import React from 'react';
 import dynamic from 'next/dynamic';
-import { motion, useInView, AnimatePresence, type Variants } from 'framer-motion';
+import { motion, useInView, AnimatePresence, useScroll, useTransform, type Variants } from 'framer-motion';
 import {
   FaFacebook, FaInstagram, FaTelegram, FaLinkedin, FaGithub, FaBars, FaTimes, FaChevronDown, FaPhone, FaEnvelope,
 } from 'react-icons/fa';
 import {
   SiPhp, SiLaravel, SiJavascript, SiReact, SiTypescript,
   SiSpringboot, SiPostgresql, SiVuedotjs, SiNextdotjs, SiTailwindcss,
-  SiGit, SiGithub, SiNodedotjs, SiPython, SiSharp, SiHtml5, SiCss3,
+  SiGit, SiGithub, SiNodedotjs, SiPython, SiSharp, SiHtml5, SiCss3, SiFlutter, SiExpress,
 } from 'react-icons/si';
+import { TbBrandReactNative } from 'react-icons/tb';
 import { FaCoffee } from 'react-icons/fa';
 import Image from 'next/image';
-import AnimatedBackground from '@/components/AnimatedBackground';
 import TiltCard from '@/components/TiltCard';
-import { SoundToggle, useSound } from '@/components/SoundManager';
+import { KhmerCorner, KhmerDivider } from '@/components/KhmerOrnament';
 
-const Robot3D = dynamic(() => import('@/components/Robot3D'), {
+const AngkorScene = dynamic(() => import('@/components/AngkorScene'), {
   ssr: false,
-  loading: () => null,
+  loading: () => <div className="absolute inset-0 bg-black" />,
 });
 
 const NAV_SECTIONS = ['hero', 'about', 'skills', 'education', 'contact'] as const;
+const NAV_LABELS: Record<(typeof NAV_SECTIONS)[number], string> = {
+  hero: 'Home',
+  about: 'About',
+  skills: 'Skills',
+  education: 'Education',
+  contact: 'Contact',
+};
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
@@ -44,143 +51,128 @@ const itemVariants: Variants = {
 };
 
 const skillIcons = [
-  { name: 'PHP', icon: <SiPhp />, color: 'text-blue-400' },
-  { name: 'Laravel', icon: <SiLaravel />, color: 'text-red-400' },
-  { name: 'JavaScript', icon: <SiJavascript />, color: 'text-yellow-400' },
-  { name: 'React', icon: <SiReact />, color: 'text-cyan-400' },
-  { name: 'TypeScript', icon: <SiTypescript />, color: 'text-blue-400' },
-  { name: 'Spring Boot', icon: <SiSpringboot />, color: 'text-green-400' },
-  { name: 'SQL', icon: <SiPostgresql />, color: 'text-sky-400' },
-  { name: 'Vue', icon: <SiVuedotjs />, color: 'text-green-400' },
-  { name: 'Next.js', icon: <SiNextdotjs />, color: 'text-gray-200' },
-  { name: 'Tailwind CSS', icon: <SiTailwindcss />, color: 'text-teal-400' },
-  { name: 'Java', icon: <FaCoffee />, color: 'text-red-400' },
-  { name: 'Git', icon: <SiGit />, color: 'text-orange-400' },
-  { name: 'GitHub', icon: <SiGithub />, color: 'text-gray-300' },
-  { name: 'Node.js', icon: <SiNodedotjs />, color: 'text-green-400' },
-  { name: 'Python', icon: <SiPython />, color: 'text-yellow-400' },
-  { name: 'C#', icon: <SiSharp />, color: 'text-purple-400' },
-  { name: 'HTML', icon: <SiHtml5 />, color: 'text-orange-400' },
-  { name: 'CSS', icon: <SiCss3 />, color: 'text-blue-400' },
+  { name: 'PHP', icon: <SiPhp /> },
+  { name: 'Laravel', icon: <SiLaravel /> },
+  { name: 'JavaScript', icon: <SiJavascript /> },
+  { name: 'React', icon: <SiReact /> },
+  { name: 'React Native', icon: <TbBrandReactNative /> },
+  { name: 'Flutter', icon: <SiFlutter /> },
+  { name: 'TypeScript', icon: <SiTypescript /> },
+  { name: 'Spring Boot', icon: <SiSpringboot /> },
+  { name: 'SQL', icon: <SiPostgresql /> },
+  { name: 'Vue', icon: <SiVuedotjs /> },
+  { name: 'Next.js', icon: <SiNextdotjs /> },
+  { name: 'Tailwind CSS', icon: <SiTailwindcss /> },
+  { name: 'Java', icon: <FaCoffee /> },
+  { name: 'Git', icon: <SiGit /> },
+  { name: 'GitHub', icon: <SiGithub /> },
+  { name: 'Node.js', icon: <SiNodedotjs /> },
+  { name: 'Express', icon: <SiExpress /> },
+  { name: 'Python', icon: <SiPython /> },
+  { name: 'C#', icon: <SiSharp /> },
+  { name: 'HTML', icon: <SiHtml5 /> },
+  { name: 'CSS', icon: <SiCss3 /> },
 ];
 
-const FEATURED_SKILLS = new Set(['React', 'Next.js', 'TypeScript', 'Node.js']);
+const FEATURED_SKILLS = new Set(['React', 'React Native', 'Next.js', 'TypeScript', 'Node.js']);
 
 export default function Home() {
-  const [showSplash, setShowSplash] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const activeSection = useActiveSection(NAV_SECTIONS);
-  const { playWhoosh } = useSound();
 
-  useEffect(() => {
-    const timer = setTimeout(() => setShowSplash(false), 2000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // A soft whoosh as the flying robot "arrives" at each new section.
-  const isFirstSection = useRef(true);
-  useEffect(() => {
-    if (isFirstSection.current) {
-      isFirstSection.current = false;
-      return;
-    }
-    playWhoosh();
-  }, [activeSection, playWhoosh]);
+  // the live temple stays behind the whole page; it dims as you scroll into the content
+  const { scrollY } = useScroll();
+  const dim = useTransform(scrollY, (v) => Math.min(v / 650, 1) * 0.72);
 
   return (
     <>
-      <AnimatePresence>{showSplash && <SplashScreen />}</AnimatePresence>
+      {/* Backdrop: live 3D sunrise over Angkor Wat */}
+      <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+        <AngkorScene embedded className="absolute inset-0" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/50 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-[#0c0805] via-[#0c0805]/75 to-transparent" />
+        <motion.div className="absolute inset-0 bg-[#0c0805]" style={{ opacity: dim }} />
+      </div>
 
-      <main className="min-h-screen bg-[#030305] relative z-0">
-        <AnimatedBackground />
-        <Robot3D />
-
+      <main className="min-h-screen relative z-10">
         <Navbar
           active={activeSection}
           isMobileMenuOpen={isMobileMenuOpen}
           setIsMobileMenuOpen={setIsMobileMenuOpen}
         />
-        <SoundToggle />
 
-        <Section id="hero" className="min-h-screen flex items-center pt-28 sm:pt-32 pb-16">
-          <div className="flex flex-col items-center text-center max-w-3xl mx-auto w-full">
-            <motion.div variants={itemVariants} className="relative mb-6">
-              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-cyan-400 via-pink-400 to-purple-500 blur-lg opacity-70" />
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-white/20 shadow-xl">
-                <Image
-                  src="/profilenew.png"
-                  alt="Profile Image"
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              </div>
+        {/* Hero: the temple owns the upper screen; profile + name sit along the bottom */}
+        <Section id="hero" className="min-h-[100svh] flex flex-col justify-end pt-28 pb-16 sm:pb-12">
+          <div className="w-full max-w-4xl mx-auto flex flex-col sm:flex-row items-center sm:items-end gap-5 sm:gap-8 text-center sm:text-left">
+            <motion.div variants={itemVariants} className="shrink-0">
+              <TempleNichePortrait />
             </motion.div>
 
-            <motion.h1
-              variants={itemVariants}
-              className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight"
-            >
-              <motion.span
-                className="text-gradient bg-[length:200%_100%] inline-block"
-                initial={{ backgroundPosition: '200% 0%' }}
-                animate={{ backgroundPosition: ['200% 0%', '-200% 0%'] }}
-                transition={{ repeat: Infinity, duration: 4, ease: 'linear' }}
+            <div className="flex-1 min-w-0">
+              <motion.p variants={itemVariants} className="font-moul text-sm sm:text-base text-amber-200/90 [text-shadow:0_2px_10px_rgba(0,0,0,0.8)]">
+                សូមស្វាគមន៍
+              </motion.p>
+              <motion.h1
+                variants={itemVariants}
+                className="font-serif-display font-bold tracking-[0.08em] text-4xl sm:text-6xl leading-tight text-gold [filter:drop-shadow(0_3px_10px_rgba(0,0,0,0.85))]"
               >
                 KHENG CHETRA
-              </motion.span>
-            </motion.h1>
-
-            <motion.p
-              variants={itemVariants}
-              className="text-lg sm:text-2xl mt-3 text-pink-300 drop-shadow-glow-pink"
-            >
-              i&apos;m a web developer
-            </motion.p>
-
-            <motion.div variants={itemVariants} className="flex flex-wrap gap-4 justify-center mt-8">
-              <SoundAwareLink
-                href="#skills"
-                className="px-6 py-3 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 text-black font-semibold text-sm sm:text-base shadow-[0_0_30px_-6px_rgba(34,211,238,0.7)] hover:shadow-[0_0_40px_-4px_rgba(34,211,238,0.9)] transition-shadow"
+              </motion.h1>
+              <motion.p
+                variants={itemVariants}
+                className="mt-1 font-serif-display text-lg sm:text-2xl italic text-[#f3e6cc]/90 [text-shadow:0_2px_10px_rgba(0,0,0,0.8)]"
               >
-                See my work
-              </SoundAwareLink>
-              <SoundAwareLink
-                href="#contact"
-                className="px-6 py-3 rounded-full glass-panel glass-panel-hover font-semibold text-sm sm:text-base"
-              >
-                Get in touch
-              </SoundAwareLink>
-            </motion.div>
+                Developer · Cambodia
+              </motion.p>
+
+              <motion.div variants={itemVariants} className="flex flex-wrap gap-3 justify-center sm:justify-start mt-5">
+                <a href="#skills" className="btn-gold px-6 py-2.5 rounded-full font-bold text-sm sm:text-base">
+                  See my work
+                </a>
+                <a
+                  href="/angkor"
+                  className="khmer-nav px-6 py-2.5 rounded-full font-semibold text-sm sm:text-base text-amber-100 hover:text-white hover:border-amber-300/70 transition-colors"
+                >
+                  Explore Angkor Wat 3D
+                </a>
+                <a
+                  href="#contact"
+                  className="khmer-nav px-6 py-2.5 rounded-full font-semibold text-sm sm:text-base text-amber-100 hover:text-white hover:border-amber-300/70 transition-colors"
+                >
+                  Get in touch
+                </a>
+              </motion.div>
+            </div>
           </div>
 
           <motion.a
             href="#about"
             variants={itemVariants}
-            className="hidden sm:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 text-white/50 hover:text-cyan-300 transition-colors"
+            className="hidden sm:flex absolute bottom-3 left-1/2 -translate-x-1/2 items-center text-amber-200/60 hover:text-amber-100 transition-colors"
             aria-label="Scroll to About section"
           >
-            <span className="text-xs tracking-widest uppercase">Scroll</span>
-            <motion.span animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>
+            <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>
               <FaChevronDown />
             </motion.span>
           </motion.a>
         </Section>
 
         <Section id="about" className="py-20 sm:py-28">
-          <motion.div variants={itemVariants} className="max-w-3xl mx-auto glass-panel glass-panel-hover rounded-3xl p-8 sm:p-12 text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-6 text-gradient">About Me</h2>
-            <p className="text-base sm:text-lg leading-relaxed text-white/80">
-              I am a passionate web developer from Cambodia with experience in building modern web applications.
-              I specialize in creating beautiful, responsive, and functional websites using cutting-edge technologies.
-            </p>
+          <motion.div variants={itemVariants}>
+            <KhmerPanel className="max-w-3xl mx-auto p-8 sm:p-12 text-center">
+              <SectionTitle km="អំពីខ្ញុំ" en="About Me" />
+              <p className="text-base sm:text-lg leading-relaxed text-[#f3e6cc]/85">
+                I am a passionate web developer from Cambodia with experience in building modern web applications.
+                I specialize in creating beautiful, responsive, and functional websites using cutting-edge technologies.
+              </p>
+            </KhmerPanel>
           </motion.div>
         </Section>
 
         <Section id="skills" className="py-20 sm:py-28">
-          <motion.h2 variants={itemVariants} className="text-2xl sm:text-3xl font-bold mb-10 text-center text-gradient">
-            Skills
-          </motion.h2>
+          <motion.div variants={itemVariants}>
+            <SectionTitle km="ជំនាញ" en="Skills" />
+          </motion.div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 grid-flow-dense auto-rows-[110px] sm:auto-rows-[130px] gap-3 sm:gap-4 max-w-5xl mx-auto">
             {skillIcons.map((skill) => {
               const featured = FEATURED_SKILLS.has(skill.name);
@@ -191,11 +183,13 @@ export default function Home() {
                   className={featured ? 'col-span-2 row-span-2' : ''}
                 >
                   <TiltCard className="h-full rounded-2xl">
-                    <div className="h-full w-full glass-panel glass-panel-hover rounded-2xl flex flex-col items-center justify-center gap-2 sm:gap-3 p-4">
-                      <span className={`${featured ? 'text-5xl sm:text-6xl' : 'text-3xl sm:text-4xl'} ${skill.color}`}>
+                    <div className="h-full w-full khmer-panel khmer-panel-hover rounded-2xl flex flex-col items-center justify-center gap-2 sm:gap-3 p-4 [transform:translateZ(0)]">
+                      <span
+                        className={`${featured ? 'text-5xl sm:text-6xl' : 'text-3xl sm:text-4xl'} text-amber-300 [filter:drop-shadow(0_0_10px_rgba(230,170,80,0.45))] [transform:translateZ(30px)]`}
+                      >
                         {skill.icon}
                       </span>
-                      <span className={`${featured ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} text-white font-medium text-center`}>
+                      <span className={`${featured ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} text-[#f3e6cc] font-medium text-center`}>
                         {skill.name}
                       </span>
                     </div>
@@ -207,46 +201,96 @@ export default function Home() {
         </Section>
 
         <Section id="education" className="py-20 sm:py-28">
-          <motion.div variants={itemVariants} className="max-w-3xl mx-auto glass-panel glass-panel-hover rounded-3xl p-8 sm:p-12 text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-6 text-gradient">Education</h2>
-            <p className="text-base sm:text-lg text-white/80">
-              Studied at Royal University of Phnom Penh, Cambodia.
-            </p>
+          <motion.div variants={itemVariants}>
+            <KhmerPanel className="max-w-3xl mx-auto p-8 sm:p-12 text-center">
+              <SectionTitle km="ការសិក្សា" en="Education" />
+              <p className="text-base sm:text-lg text-[#f3e6cc]/85">
+                Studied at Royal University of Phnom Penh, Cambodia.
+              </p>
+            </KhmerPanel>
           </motion.div>
         </Section>
 
         <Section id="contact" className="py-20 sm:py-28">
-          <motion.h2 variants={itemVariants} className="text-2xl sm:text-3xl font-bold mb-10 text-center text-gradient">
-            Contact
-          </motion.h2>
-          <motion.div variants={itemVariants} className="max-w-2xl mx-auto glass-panel glass-panel-hover rounded-3xl p-8 sm:p-12 flex flex-col items-center gap-8">
-            <div className="flex justify-center gap-4 sm:gap-6 flex-wrap">
-              <SocialIcon href="https://facebook.com/Belly.Kheng.Chetra" icon={<FaFacebook />} color="text-blue-400 drop-shadow-glow-blue" />
-              <SocialIcon href="https://www.instagram.com/belly_khengchetra?igsh=MThmMjk4ZWY0MDh5cA%3D%3D&utm_source=qr" icon={<FaInstagram />} color="text-pink-400 drop-shadow-glow-pink" />
-              <SocialIcon href="https://t.me/chetrathereal" icon={<FaTelegram />} color="text-cyan-400 drop-shadow-glow-cyan" />
-              <SocialIcon href="https://www.linkedin.com/in/kheng-chetra-05957b365/" icon={<FaLinkedin />} color="text-blue-400 drop-shadow-glow-blue" />
-              <SocialIcon href="https://github.com/khengchetra" icon={<FaGithub />} color="text-gray-300 drop-shadow-glow-gray" />
-            </div>
-            <div className="flex flex-col items-center gap-3 w-full">
-              <a
-                href="tel:+85577292269"
-                className="w-full sm:w-auto flex items-center justify-center gap-3 text-base sm:text-lg text-white glass-panel glass-panel-hover px-6 py-3 rounded-full font-semibold hover:text-cyan-300 transition-colors"
-              >
-                <FaPhone className="text-cyan-400" />
-                +855 77 29 22 69
-              </a>
-              <a
-                href="mailto:kheng.chetra.belly@gmail.com"
-                className="w-full sm:w-auto flex items-center justify-center gap-3 text-base sm:text-lg text-white glass-panel glass-panel-hover px-6 py-3 rounded-full font-semibold hover:text-pink-300 transition-colors"
-              >
-                <FaEnvelope className="text-pink-400" />
-                kheng.chetra.belly@gmail.com
-              </a>
-            </div>
+          <motion.div variants={itemVariants}>
+            <KhmerPanel className="max-w-2xl mx-auto p-8 sm:p-12 flex flex-col items-center gap-8">
+              <SectionTitle km="ទំនាក់ទំនង" en="Contact" className="mb-0" />
+              <div className="flex justify-center gap-4 sm:gap-6 flex-wrap">
+                <SocialIcon href="https://facebook.com/Belly.Kheng.Chetra" icon={<FaFacebook />} label="Facebook" />
+                <SocialIcon href="https://www.instagram.com/belly_khengchetra?igsh=MThmMjk4ZWY0MDh5cA%3D%3D&utm_source=qr" icon={<FaInstagram />} label="Instagram" />
+                <SocialIcon href="https://t.me/chetrathereal" icon={<FaTelegram />} label="Telegram" />
+                <SocialIcon href="https://www.linkedin.com/in/kheng-chetra-05957b365/" icon={<FaLinkedin />} label="LinkedIn" />
+                <SocialIcon href="https://github.com/khengchetra" icon={<FaGithub />} label="GitHub" />
+              </div>
+              <div className="flex flex-col items-center gap-3 w-full">
+                <a
+                  href="tel:+85577292269"
+                  className="w-full sm:w-auto flex items-center justify-center gap-3 text-base sm:text-lg khmer-nav px-6 py-3 rounded-full font-semibold text-[#f3e6cc] hover:text-white hover:border-amber-300/70 transition-colors"
+                >
+                  <FaPhone className="text-amber-300" />
+                  +855 77 29 22 69
+                </a>
+                <a
+                  href="mailto:kheng.chetra.belly@gmail.com"
+                  className="w-full sm:w-auto flex items-center justify-center gap-3 text-base sm:text-lg khmer-nav px-6 py-3 rounded-full font-semibold text-[#f3e6cc] hover:text-white hover:border-amber-300/70 transition-colors"
+                >
+                  <FaEnvelope className="text-amber-300" />
+                  kheng.chetra.belly@gmail.com
+                </a>
+              </div>
+            </KhmerPanel>
           </motion.div>
         </Section>
+
+        <footer className="relative pb-10 text-center">
+          <KhmerDivider className="mx-auto w-56 opacity-70" />
+          <p className="mt-2 text-xs text-amber-100/50">© Kheng Chetra · Made in Cambodia 🇰🇭</p>
+        </footer>
       </main>
     </>
+  );
+}
+
+/** Profile photo framed like a temple niche: pointed arch with a gilded border. */
+function TempleNichePortrait() {
+  const arch = '50% 50% 14px 14px / 42% 42% 14px 14px';
+  return (
+    <div className="relative">
+      <div className="absolute -inset-3 blur-2xl bg-amber-500/25" style={{ borderRadius: arch }} />
+      <div
+        className="relative p-[3px] w-28 h-36 sm:w-36 sm:h-48 shadow-[0_20px_40px_-12px_rgba(0,0,0,0.9)]"
+        style={{ borderRadius: arch, background: 'linear-gradient(180deg,#fbe7b2,#d4a24c 50%,#7a4e18)' }}
+      >
+        <div className="relative w-full h-full p-[3px] bg-[#1a1008]" style={{ borderRadius: arch }}>
+          <div className="relative w-full h-full overflow-hidden ring-1 ring-amber-300/40" style={{ borderRadius: arch }}>
+            <Image src="/profilenew.png" alt="Kheng Chetra" fill sizes="144px" className="object-cover" priority />
+          </div>
+        </div>
+      </div>
+      <KhmerDivider className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-40 sm:w-48" />
+    </div>
+  );
+}
+
+function KhmerPanel({ className = '', children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <div className={`khmer-panel khmer-panel-hover rounded-3xl ${className}`}>
+      <KhmerCorner className="absolute top-3 left-3 w-7 h-7" />
+      <KhmerCorner className="absolute top-3 right-3 w-7 h-7 -scale-x-100" />
+      <KhmerCorner className="absolute bottom-3 left-3 w-7 h-7 -scale-y-100" />
+      <KhmerCorner className="absolute bottom-3 right-3 w-7 h-7 -scale-100" />
+      {children}
+    </div>
+  );
+}
+
+function SectionTitle({ km, en, className = 'mb-8' }: { km: string; en: string; className?: string }) {
+  return (
+    <div className={`text-center ${className}`}>
+      <p className="font-moul text-base sm:text-lg text-amber-200/80 leading-loose">{km}</p>
+      <h2 className="font-serif-display font-bold tracking-[0.12em] uppercase text-3xl sm:text-4xl text-gold">{en}</h2>
+      <KhmerDivider className="mx-auto mt-2 w-60 sm:w-72" />
+    </div>
   );
 }
 
@@ -301,13 +345,12 @@ function Navbar({
   isMobileMenuOpen: boolean;
   setIsMobileMenuOpen: (v: boolean) => void;
 }) {
-  const { playClick, playHover } = useSound();
 
   return (
     <header className="fixed top-4 sm:top-6 inset-x-0 z-50 flex justify-center px-4">
-      <nav className="glass-nav flex items-center gap-1 rounded-full px-2 py-2 sm:px-3 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.7)]">
-        <a href="#hero" onClick={playClick} onMouseEnter={playHover} className="px-3 text-sm sm:text-base font-bold text-gradient whitespace-nowrap">
-          CT
+      <nav className="khmer-nav flex items-center gap-1 rounded-full px-2 py-2 sm:px-3 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.7)]">
+        <a href="#hero" className="px-3 font-serif-display text-lg font-bold text-gold whitespace-nowrap">
+          KC
         </a>
 
         <div className="hidden sm:flex items-center gap-1">
@@ -315,28 +358,25 @@ function Navbar({
             <a
               key={section}
               href={`#${section}`}
-              onClick={playClick}
-              onMouseEnter={playHover}
-              className="relative px-4 py-2 rounded-full text-sm font-medium text-white/70 hover:text-white transition-colors"
+              className={`relative px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                active === section ? 'text-amber-100' : 'text-[#f3e6cc]/65 hover:text-amber-100'
+              }`}
             >
               {active === section && (
                 <motion.span
                   layoutId="nav-active-pill"
-                  className="absolute inset-0 rounded-full bg-white/10 border border-cyan-400/40"
+                  className="absolute inset-0 rounded-full bg-amber-400/15 border border-amber-300/45"
                   transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 />
               )}
-              <span className="relative z-10">{section.charAt(0).toUpperCase() + section.slice(1)}</span>
+              <span className="relative z-10">{NAV_LABELS[section]}</span>
             </a>
           ))}
         </div>
 
         <button
-          className="sm:hidden p-2 text-white text-lg"
-          onClick={() => {
-            playClick();
-            setIsMobileMenuOpen(!isMobileMenuOpen);
-          }}
+          className="sm:hidden p-2 text-amber-100 text-lg"
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-label="Toggle menu"
         >
           {isMobileMenuOpen ? <FaTimes /> : <FaBars />}
@@ -350,21 +390,18 @@ function Navbar({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.96 }}
             transition={{ duration: 0.2 }}
-            className="glass-nav sm:hidden absolute top-16 rounded-3xl flex flex-col items-stretch py-2 px-2 gap-1 w-[min(90vw,320px)]"
+            className="khmer-nav sm:hidden absolute top-16 rounded-3xl flex flex-col items-stretch py-2 px-2 gap-1 w-[min(90vw,320px)]"
           >
             {NAV_SECTIONS.map((section) => (
               <a
                 key={section}
                 href={`#${section}`}
                 className={`text-center py-3 rounded-2xl font-medium transition-colors ${
-                  active === section ? 'bg-white/10 text-cyan-300' : 'text-white/70'
+                  active === section ? 'bg-amber-400/15 text-amber-100' : 'text-[#f3e6cc]/70'
                 }`}
-                onClick={() => {
-                  playClick();
-                  setIsMobileMenuOpen(false);
-                }}
+                onClick={() => setIsMobileMenuOpen(false)}
               >
-                {section.charAt(0).toUpperCase() + section.slice(1)}
+                {NAV_LABELS[section]}
               </a>
             ))}
           </motion.div>
@@ -382,7 +419,7 @@ function Section({ id, className = '', children }: { id: string; className?: str
     <motion.section
       ref={ref}
       id={id}
-      className={`container mx-auto px-4 relative z-0 ${className}`}
+      className={`container mx-auto px-4 relative ${className}`}
       variants={containerVariants}
       initial="hidden"
       animate={isInView ? 'show' : 'exit'}
@@ -392,76 +429,19 @@ function Section({ id, className = '', children }: { id: string; className?: str
   );
 }
 
-function SocialIcon({ href, icon, color }: { href: string; icon: React.ReactNode; color: string }) {
-  const { playClick, playHover } = useSound();
+function SocialIcon({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
   return (
     <motion.a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={playClick}
-      onMouseEnter={playHover}
-      className={`text-3xl sm:text-4xl ${color}`}
-      whileHover={{ scale: 1.2, rotate: 5 }}
+      aria-label={label}
+      className="w-14 h-14 sm:w-16 sm:h-16 rounded-full khmer-nav flex items-center justify-center text-2xl sm:text-3xl text-amber-300 hover:text-amber-100 hover:border-amber-300/70"
+      whileHover={{ scale: 1.12, rotate: 5 }}
       whileTap={{ scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 300 }}
     >
       {icon}
     </motion.a>
-  );
-}
-
-function SoundAwareLink({
-  href,
-  className,
-  children,
-}: {
-  href: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  const { playClick, playHover } = useSound();
-  return (
-    <a href={href} className={className} onClick={playClick} onMouseEnter={playHover}>
-      {children}
-    </a>
-  );
-}
-
-function SplashScreen() {
-  return (
-    <motion.div
-      className="fixed inset-0 flex items-center justify-center bg-[#030305] z-[100]"
-      initial={{ opacity: 1 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.6 } }}
-    >
-      <div className="absolute inset-0 bg-grid opacity-40" />
-      <div className="relative flex flex-col items-center gap-6">
-        <motion.div
-          className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full"
-          initial={{ scale: 0.85, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.6 }}
-        >
-          <motion.div
-            className="absolute -inset-2 rounded-full bg-gradient-to-tr from-cyan-400 via-pink-400 to-purple-500 blur-xl opacity-70"
-            animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 6, ease: 'linear' }}
-          />
-          <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-white/20">
-            <Image src="/angkorwat.gif" alt="Angkor Wat Animation" fill className="object-cover" priority unoptimized />
-          </div>
-        </motion.div>
-        <motion.p
-          className="text-lg sm:text-xl font-semibold text-gradient tracking-widest uppercase"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-        >
-          Kheng Chetra
-        </motion.p>
-      </div>
-    </motion.div>
   );
 }

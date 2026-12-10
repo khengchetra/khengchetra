@@ -19,7 +19,7 @@ export default function TiltCard({
   children,
   className = '',
   tiltStrength = 10,
-  glowColor = 'rgba(34,211,238,0.35)',
+  glowColor = 'rgba(240,190,100,0.28)',
 }: TiltCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const px = useMotionValue(0.5);

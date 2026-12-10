@@ -7,7 +7,7 @@
 html {
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: #22d3ee #0a0a0f;
+  scrollbar-color: #b8873a #120b06;
 }
 
 html,
@@ -15,7 +15,7 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  background: #030305;
+  background: #0c0805;
 }
 
 * {
@@ -31,18 +31,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0a0f;
+  background: #120b06;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #22d3ee;
+  background: #b8873a;
   border-radius: 10px;
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ec4899;
-  box-shadow: 0 0 15px rgba(236, 72, 153, 0.5);
+  background: #e0b25e;
 }
 
 /* ---------------------------------------------------------------- */
@@ -50,99 +48,58 @@ body {
 /* ---------------------------------------------------------------- */
 
 @layer utilities {
-  .drop-shadow-glow-cyan {
-    filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.7));
-  }
-
-  .drop-shadow-glow-pink {
-    filter: drop-shadow(0 0 8px rgba(236, 72, 153, 0.7));
-  }
-
-  .drop-shadow-glow-blue {
-    filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.7));
-  }
-
-  .drop-shadow-glow-gray {
-    filter: drop-shadow(0 0 8px rgba(209, 213, 219, 0.7));
-  }
-
-  .text-gradient {
-    background-image: linear-gradient(90deg, #22d3ee, #ec4899 50%, #a855f7);
+  /* Gold leaf text (Khmer temple gilding) */
+  .text-gold {
+    background-image: linear-gradient(180deg, #fbe7b2 0%, #e0b25e 45%, #b07a2c 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* Glassmorphism panel used across About / Skills / Education / Contact */
-  .glass-panel {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+  /* Dark lacquer-and-sandstone panel with a gold hairline */
+  .khmer-panel {
+    position: relative;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(212, 162, 76, 0.1), transparent 60%),
+      linear-gradient(180deg, rgba(34, 22, 12, 0.72), rgba(16, 10, 6, 0.8));
+    border: 1px solid rgba(212, 162, 76, 0.32);
+    box-shadow:
+      inset 0 0 0 4px rgba(16, 10, 6, 0.55),
+      inset 0 0 0 5px rgba(212, 162, 76, 0.16),
+      0 24px 60px -24px rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
 
-  .glass-panel-hover {
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  .khmer-panel-hover {
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
   }
 
-  .glass-panel-hover:hover {
-    border-color: rgba(34, 211, 238, 0.35);
-    box-shadow: 0 0 40px -12px rgba(34, 211, 238, 0.35);
+  .khmer-panel-hover:hover {
+    border-color: rgba(240, 200, 120, 0.7);
+    box-shadow:
+      inset 0 0 0 4px rgba(16, 10, 6, 0.55),
+      inset 0 0 0 5px rgba(212, 162, 76, 0.3),
+      0 0 44px -12px rgba(230, 170, 80, 0.55);
   }
 
-  .glass-nav {
-    background: rgba(8, 8, 14, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+  .khmer-nav {
+    background: rgba(20, 12, 6, 0.6);
+    border: 1px solid rgba(212, 162, 76, 0.35);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 
-  /* Faint high-tech grid backdrop, fading out at the edges */
-  .bg-grid {
-    background-image:
-      linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-    background-size: 44px 44px;
-    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black 40%, transparent 90%);
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black 40%, transparent 90%);
+  .btn-gold {
+    background: linear-gradient(180deg, #f3d48a, #d4a24c 55%, #a8721f);
+    color: #24160a;
+    box-shadow: 0 0 0 1px rgba(255, 235, 180, 0.5) inset, 0 10px 30px -10px rgba(230, 160, 60, 0.8);
   }
-}
 
-/* ---------------------------------------------------------------- */
-/* Ambient gradient blobs (mesh-gradient style glows)                */
-/* ---------------------------------------------------------------- */
-
-@keyframes drift-a {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(6%, 8%) scale(1.15); }
-}
-
-@keyframes drift-b {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-8%, 5%) scale(1.1); }
-}
-
-@keyframes drift-c {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(5%, -7%) scale(1.08); }
-}
-
-.animate-drift-a {
-  animation: drift-a 18s ease-in-out infinite;
-}
-
-.animate-drift-b {
-  animation: drift-b 22s ease-in-out infinite;
-}
-
-.animate-drift-c {
-  animation: drift-c 26s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-drift-a,
-  .animate-drift-b,
-  .animate-drift-c {
-    animation: none;
+  .font-moul {
+    font-family: var(--font-moul), serif;
+  }
+  .font-serif-display {
+    font-family: var(--font-cormorant), serif;
   }
 }

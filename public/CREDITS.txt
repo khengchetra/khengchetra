@@ -1,0 +1,9 @@
+Angkor Wat 3D — asset credits
+
+Sugar-palm photos: P Jeganathan, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)
+  https://commons.wikimedia.org/wiki/File:Borassus_flabellifer_144855106.jpg
+  https://commons.wikimedia.org/wiki/File:Borassus_flabellifer_144855093.jpg
+  Modified: background removed, resized and combined into palms.webp.
+Trees and stone textures: Poly Haven (CC0).
+Fish model: Khronos glTF Sample Models, BarramundiFish (CC0).
+Ground: Poly Haven "grass_ground" texture (CC0).
